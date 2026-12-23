@@ -1,0 +1,196 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#153b32"><title>NÖHV Spielbeobachtung – Udo</title><style>
+*{box-sizing:border-box}body{margin:0;padding:12px;background:#eef2ef;color:#17231f;font:16px Arial}.app{max-width:1050px;margin:auto}h1{font-size:26px;margin:6px 0}.muted{color:#60736a;font-size:12px}.panel{background:white;border-radius:13px;padding:14px;margin:12px 0;box-shadow:0 2px 9px #163a3010}nav,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button,input,select,textarea{font:inherit}button{border:0;border-radius:9px;padding:11px 14px;background:#dce7e1;color:#173b30;font-weight:bold}button.green{background:#176b4a;color:white}button.red{background:#a83232;color:white}.score{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}.team input{width:100%;font-size:22px;font-weight:bold;text-align:center;padding:9px;border:1px solid #ccd8d1;border-radius:8px}.points{font-size:clamp(48px,8vw,76px);font-weight:bold}.goals{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.goals button{font-size:22px;padding:22px 5px;background:#176b4a;color:white}.clock{text-align:center}.clock strong{font-size:36px;font-variant-numeric:tabular-nums}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.criterion{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #edf1ee;padding:8px 0;gap:6px}.criterion button{min-width:42px;padding:9px}.count{display:inline-block;min-width:26px;text-align:center;font-weight:bold}label{display:block;font-size:13px;color:#52655c;margin:8px 0 4px}input,select,textarea{width:100%;padding:10px;border:1px solid #ccd8d1;border-radius:8px;background:white}.hidden{display:none}.log{max-height:230px;overflow:auto}.log p{border-bottom:1px solid #edf1ee;padding:6px 0;margin:0;font-size:14px}@media(max-width:600px){.grid{grid-template-columns:1fr}.panel{padding:11px}.team input{font-size:17px}}
+.kickoffBall{min-height:26px;margin-top:4px;font-size:23px;font-weight:bold;color:#176b4a}.criterionCounts{display:flex;align-items:center;gap:12px}.countGroup{display:flex;align-items:center;gap:5px}.countGroup small{font-size:13px;min-width:24px;color:#42564d}.criterionRating{display:inline-flex;justify-content:center;align-items:center;min-width:38px;padding:7px 8px;border-radius:7px;background:#e6eee9;font-size:16px}.criterion{gap:12px}\n</style></head><body><main class="app"><div class="muted">NÖHV · SPIELBEOBACHTUNG</div><h1>Spielbeobachtung – Udo</h1><div class="muted" id="saved">Lokale Speicherung aktiv</div><nav><button data-tab="spiel">Spiel</button><button data-tab="anwurf">Anwurf / Halbzeit</button><button data-tab="mannschaften">Mannschaften</button><button data-tab="grund">Grunddaten</button><button data-tab="ereignisse">Ereignisse</button><button data-tab="wertung">Persönliche Wertung</button></nav>
+<section id="spiel" class="tab"><div class="panel"><div class="score"><div class="team"><input id="home" value="Heim"><div id="homeBall" class="kickoffBall" aria-live="polite"></div></div><div><div class="muted">ERGEBNIS</div><div class="points"><span id="hs">0</span> : <span id="as">0</span></div></div><div class="team"><input id="away" value="Gast"><div id="awayBall" class="kickoffBall" aria-live="polite"></div></div></div><div class="goals"><button onclick="goal('home')">＋ Tor Heim</button><button onclick="goal('away')">＋ Tor Gast</button></div><div class="actions" style="justify-content:center"><button onclick="goal('home',-1)">− Heim</button><button onclick="goal('away',-1)">− Gast</button><button onclick="undo()">Letzte Eingabe rückgängig</button></div></div>
+<div class="panel clock"><strong id="clock">00:00</strong><div class="actions" style="justify-content:center"><button class="green" id="toggle" onclick="toggleClock()">Start</button><button onclick="resetClock()">Zurücksetzen</button></div><div class="muted">Spielzeit wird mit jeder Eingabe protokolliert.</div></div><div class="panel"><h3>Spielbeobachtung</h3><div class="grid" id="criteria"></div></div><div class="panel hidden" id="ttoPanel"><h3>Team-Time-out – <span id="ttoTeam">Heim</span></h3><div style="text-align:center"><strong id="ttoClock" style="font-size:54px;font-variant-numeric:tabular-nums">01:00</strong><p id="ttoStatus" class="muted">Team-Time-out läuft – Spieluhr ist angehalten.</p></div><div class="actions" style="justify-content:center"><button class="green" id="ttoPause" onclick="toggleTTO()">Pause</button><button onclick="finishTTO()">TTO beenden</button></div></div>
+<div class="panel"><h3>Schnelle Aktionen</h3><div class="actions"><button id="sevenHomeBtn" onclick="quick7m('Heim')">7-Meter Heim</button><button id="sevenAwayBtn" onclick="quick7m('Gast')">7-Meter Gast</button><button onclick="quickTTO('Heim')">TTO Heim</button><button onclick="quickTTO('Gast')">TTO Gast</button><button id="penaltyHomeBtn" onclick="quickPenalty('Heim')">Strafe Heim</button><button id="penaltyAwayBtn" onclick="quickPenalty('Gast')">Strafe Gast</button></div></div></section>
+<section id="anwurf" class="tab hidden"><div class="panel"><h3>Anwurf / Halbzeit</h3><div id="halfLabel" class="muted">1. Halbzeit – bitte Anwurfmannschaft auswählen</div><div class="actions"><button id="kickHome" onclick="setKickoff('home')">Anwurf Heim</button><button id="kickAway" onclick="setKickoff('away')">Anwurf Gast</button><button id="halfToggle" onclick="toggleHalf()">2. Halbzeit starten</button></div><p class="muted">Hier wird die ausgeloste Anwurfmannschaft festgelegt. In der zweiten Halbzeit wechselt der Anwurf automatisch zur anderen Mannschaft. Das Ball-Symbol bleibt am Spielstand sichtbar.</p></div></section>
+<section id="mannschaften" class="tab hidden">
+<div class="panel"><h3>Mannschaftsaufstellungen für dieses Spiel</h3>
+<p class="small">Heim und Gast werden getrennt verwaltet. Die Listen gelten nur für dieses Spiel.</p>
+<div class="grid">
+<div><h4>Heimmannschaft</h4><label>Aufstellungsfoto Heim</label><input id="homePhoto" type="file" accept="image/*"><img id="homePreview" class="rosterPreview hidden" alt="Aufstellungsfoto Heim"><div id="homeRoster"></div><button onclick="addRoster('home')">＋ Person Heim hinzufügen</button></div>
+<div><h4>Gastmannschaft</h4><label>Aufstellungsfoto Gast</label><input id="awayPhoto" type="file" accept="image/*"><img id="awayPreview" class="rosterPreview hidden" alt="Aufstellungsfoto Gast"><div id="awayRoster"></div><button onclick="addRoster('away')">＋ Person Gast hinzufügen</button></div>
+</div>
+<p class="small">Bitte die aus dem Foto übernommenen Angaben kontrollieren. In dieser Testversion wird das Foto angezeigt; eine automatische Texterkennung ist noch nicht angebunden.</p>
+</div></section>
+<section id="grund" class="tab hidden"><div class="panel"><h3>Grunddaten</h3><div class="grid"><div><label>NU-Nummer</label><input id="nu"></div><div><label>Datum</label><input id="date" type="date"></div><div><label>Spielklasse</label><input id="class"></div><div><label>Gruppe</label><input id="group"></div><div><label>Spielort</label><input id="venue"></div><div><label>Beobachter</label><input id="observer" value="Udo"></div></div></div></section>
+<section id="ereignisse" class="tab hidden"><div class="panel"><h3>Ereignis / Bemerkung</h3><textarea id="eventText" rows="3" placeholder="Beobachtung, Vorfall oder Korrektur ..."></textarea><button class="green" onclick="addTyped()">Eintrag hinzufügen</button><h3>Ereignisprotokoll</h3><div id="log" class="log"></div></div></section>
+<section id="wertung" class="tab hidden"><div class="panel"><h3>Persönliche Wertung</h3><div class="grid" id="ratings"></div><label>Einfluss auf das Spiel</label><select id="influence"><option>Kein Einfluss</option><option>Positiv</option><option>Negativ</option></select></div></section>
+<div class="panel"><div class="actions"><button onclick="exportData()">Daten sichern (JSON)</button><button class="red" onclick="clearData()">Spiel zurücksetzen</button></div><p class="muted">Testversion: Daten werden lokal in diesem Browser gespeichert. Cloud-Synchronisierung zwischen iPad und PC, Mannschaftsfoto-Erkennung, vollständige Strafen-/7m-/TTO-Verwaltung und PDF-Bericht sind noch nicht angebunden.</p></div></main>
+
+<div id="sevenDialog" class="modal hidden" role="dialog" aria-modal="true">
+ <div class="modalCard">
+  <h3>7-Meter erfassen</h3>
+  <label for="sevenTeam">Mannschaft</label>
+  <select id="sevenTeam"><option value="Heim">Heim</option><option value="Gast">Gast</option></select>
+  <label for="sevenShooter">Werfer aus der Mannschaftsaufstellung</label>
+  <select id="sevenShooter"><option value="">Bitte Werfer auswählen</option></select>
+  <label>Ergebnis</label>
+  <div class="penaltyChoices">
+   <label><input type="radio" name="sevenResult" value="Tor" checked> Tor</label>
+   <label><input type="radio" name="sevenResult" value="Verworfen"> Verworfen</label>
+  </div>
+  <div class="actions" style="margin-top:14px"><button class="green" onclick="saveSeven()">Eintragen</button><button onclick="closeSeven()">Abbrechen</button></div>
+ </div>
+</div>
+<div id="penaltyDialog" class="modal hidden" role="dialog" aria-modal="true">
+ <div class="modalCard">
+  <h3>Strafe erfassen</h3>
+  <label for="penaltyTeam">Mannschaft</label>
+  <select id="penaltyTeam"><option>Heim</option><option>Gast</option></select>
+  <label for="penaltyGroup">Personengruppe</label>
+  <select id="penaltyGroup"><option value="Feldspieler">Feldspieler</option><option value="Trainer">Trainer (Mannschaftsoffizieller)</option><option value="Offizieller">Sonstiger Mannschaftsoffizieller</option></select>
+  <label for="penaltyPersonSelect">Person aus der Aufstellung auswählen</label>
+  <select id="penaltyPersonSelect"><option value="">Bitte zuerst Mannschaft wählen</option></select>
+  <label for="penaltyPerson">Oder manuell eintragen (falls Liste noch leer ist)</label>
+  <input id="penaltyPerson" placeholder="z. B. Nr. 7 – Max Mustermann">
+  <label>Strafart – bitte eine Möglichkeit auswählen</label>
+  <div class="penaltyChoices">
+   <label><input type="radio" name="penaltyKind" value="Verwarnung – Gelbe Karte"> 🟨 Verwarnung – Gelbe Karte</label>
+   <label><input type="radio" name="penaltyKind" value="Hinausstellung – 2 Minuten" checked> ⏱️ Hinausstellung – 2 Minuten</label>
+   <label><input type="radio" name="penaltyKind" value="Disqualifikation – Rote Karte"> 🟥 Disqualifikation – Rote Karte</label>
+   <label><input type="radio" name="penaltyKind" value="Blaue Karte (mit Bericht)"> 🟦 Blaue Karte – mit Bericht</label>
+  </div>
+  <div class="actions" style="margin-top:14px"><button class="primary" onclick="savePenalty()">Eintragen</button><button onclick="closePenalty()">Abbrechen</button></div>
+ </div>
+</div>
+<style>
+.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px;z-index:99}
+.modal.hidden{display:none}.modalCard{background:white;border-radius:14px;padding:20px;width:min(440px,100%);box-shadow:0 12px 40px #0004}
+.modalCard h3{margin-top:0}.modalCard label{margin-top:12px}.penaltyChoices{display:grid;gap:8px;margin-top:8px}.penaltyChoices label{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #ccd8d1;border-radius:8px;color:#17231f;font-size:15px}.penaltyChoices input{width:auto}
+</style>
+<style>
+.rosterPreview{display:block;max-width:100%;max-height:230px;object-fit:contain;margin:8px 0;border:1px solid #ccd8d1;border-radius:8px}
+.rosterRow{display:grid;grid-template-columns:70px 1fr 1fr auto;gap:6px;margin:6px 0;align-items:center}
+.rosterRow input{min-width:0;padding:7px}.rosterRow button{padding:7px}
+@media(max-width:600px){.rosterRow{grid-template-columns:60px 1fr}.rosterRow button{grid-column:2}}
+</style>
+<script>
+const criteria=['Vorteil','Schritte','Stürmerfoul','7-Meter','Passives Spiel','Torraum','Kreisläufer / Verteidiger'],ratings=['Progressive Bestrafung','Auftreten am Spielfeld','Allgemeiner Eindruck'];let s={home:0,away:0,criteria:{},events:[],ratings:{},influence:'Kein Einfluss',seconds:0,running:false},undoStack=[],timer=null;const $=x=>document.getElementById(x),fields=['home','away','nu','date','class','group','venue','observer'];function fmt(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}function snap(){undoStack.push(JSON.stringify(s));if(undoStack.length>100)undoStack.shift()}function save(){localStorage.setItem('noehv-udo-v1',JSON.stringify({s,fields:Object.fromEntries(fields.map(k=>[k,$(k).value]))}));$('saved').textContent='Lokal gespeichert ✓'}function load(){try{let x=JSON.parse(localStorage.getItem('noehv-udo-v1'));if(x){s=x.s||s;s.criteria=s.criteria||{};s.events=s.events||[];s.ratings=s.ratings||{};s.home=Number(s.home)||0;s.away=Number(s.away)||0;s.seconds=Number(s.seconds)||0;Object.entries(x.fields||{}).forEach(([k,v])=>$(k).value=v)}}catch(e){}}function render(){s.kickoffTeam=s.kickoffTeam||null;s.half=s.half||1;$('hs').textContent=s.home;$('as').textContent=s.away;$('clock').textContent=fmt(s.seconds);$('toggle').textContent=s.running?'Pause':'Start';$('influence').value=s.influence;renderKickoff();$('criteria').innerHTML=criteria.map(c=>{const v=s.criteria[c]||{plus:0,minus:0};const net=(v.plus||0)-(v.minus||0);const rating=net<=-3?'--':net<=-1?'-':net===0?'Ø':net<=2?'+':'++';return `<div class="criterion"><b>${c}</b><span class="criterionCounts"><span class="countGroup"><button class="green" onclick="criterion('${c}','plus')">＋</button><small>＋ ${v.plus||0}</small></span><span class="countGroup"><button class="red" onclick="criterion('${c}','minus')">−</button><small>− ${v.minus||0}</small></span><strong class="criterionRating">${rating}</strong></span></div>`}).join('');$('ratings').innerHTML=ratings.map(r=>`<div><b>${r}</b><select onchange="setRating('${r}',this.value)"><option value="">Bitte wählen</option>${['--','-','Ø','+','++'].map(v=>`<option ${s.ratings[r]===v?'selected':''}>${v}</option>`).join('')}</select></div>`).join('');$('log').innerHTML=s.events.slice().reverse().map(e=>`<p><b>${e.time}</b> · ${e.text}</p>`).join('')||'<p class="muted">Noch keine Ereignisse.</p>'}function renderKickoff(){
+ const h=$('home').value.trim()||'Heim',a=$('away').value.trim()||'Gast';
+ const active=s.kickoffTeam?(s.half===2?(s.kickoffTeam==='home'?'away':'home'):s.kickoffTeam):null;
+ $('homeBall').textContent=active==='home'?'🏐 Anwurf':'';
+ $('awayBall').textContent=active==='away'?'🏐 Anwurf':'';
+ $('halfLabel').textContent=(s.half===2?'2. Halbzeit':'1. Halbzeit')+(active?' – Anwurf: '+(active==='home'?h:a):' – bitte Anwurfmannschaft auswählen');
+ $('kickHome').classList.toggle('green',s.kickoffTeam==='home');$('kickAway').classList.toggle('green',s.kickoffTeam==='away');
+ $('halfToggle').textContent=s.half===1?'2. Halbzeit starten':'Zurück zur 1. Halbzeit';
+ $('halfToggle').disabled=!s.kickoffTeam;
+}
+function setKickoff(side){snap();s.kickoffTeam=side;s.half=1;s.events.push({time:fmt(s.seconds),text:'Anwurf ausgelost: '+$(''+side).value.trim()});render();save();}
+function toggleHalf(){if(!s.kickoffTeam)return;snap();s.half=s.half===1?2:1;s.events.push({time:fmt(s.seconds),text:s.half===2?'2. Halbzeit – Anwurf wechselt zur anderen Mannschaft':'Zurück zur 1. Halbzeit'});render();save();}
+function goal(t,d=1){snap();s[t]=Math.max(0,s[t]+d);if(d>0)s.events.push({time:fmt(s.seconds),text:'Tor '+$(t).value});render();save()}function criterion(c,kind){snap();if(typeof s.criteria[c]!=='object')s.criteria[c]={plus:Math.max(0,Number(s.criteria[c])||0),minus:0};s.criteria[c][kind]=Math.max(0,(Number(s.criteria[c][kind])||0)+1);render();save()}function eventAdd(t){snap();s.events.push({time:fmt(s.seconds),text:t});render();save()}function addTyped(){let t=$('eventText').value.trim();if(t){eventAdd(t);$('eventText').value=''}}
+function updateSevenShooters(){
+ const side=$('sevenTeam').value==='Heim'?'home':'away';
+ const entries=(rosters[side]||[]).filter(p=>p.number && p.last);
+ $('sevenShooter').innerHTML='<option value="">Bitte Werfer auswählen</option>'+entries.map(p=>{
+  const label=(p.number?'Nr. '+p.number+' – ':'')+p.last+' '+p.first;
+  return `<option value="${esc(label)}">${esc(label)}</option>`;
+ }).join('');
+}
+function quick7m(team){
+ $('sevenTeam').value=team;
+ document.querySelector('input[name="sevenResult"][value="Tor"]').checked=true;
+ updateSevenShooters();
+ $('sevenDialog').classList.remove('hidden');
+}
+function closeSeven(){ $('sevenDialog').classList.add('hidden'); }
+function saveSeven(){
+ const team=$('sevenTeam').value;
+ const shooter=$('sevenShooter').value;
+ const result=document.querySelector('input[name="sevenResult"]:checked')?.value;
+ if(!shooter){alert('Bitte zuerst den 7-Meter-Werfer aus der Mannschaftsaufstellung auswählen.');return;}
+ snap();
+ if(result==='Tor'){
+  const side=team==='Heim'?'home':'away';s[side]++;
+ }
+ s.events.push({time:fmt(s.seconds),text:'7-Meter '+team+' – '+shooter+' – '+result});
+ render();save();closeSeven();
+}
+$('sevenTeam').addEventListener('change',updateSevenShooters);
+let ttoRemaining=60,ttoInterval=null,ttoRunning=false;
+function renderTTO(){
+ const el=$('ttoClock');
+ if(el)el.textContent=String(Math.floor(ttoRemaining/60)).padStart(2,'0')+':'+String(ttoRemaining%60).padStart(2,'0');
+ const btn=$('ttoPause');
+ if(btn)btn.textContent=ttoRunning?'Pause':'Start';
+}
+function quickTTO(team){
+ if(ttoInterval){alert('Es läuft bereits ein Team-Time-out.');return;}
+ s.running=false;if(timer!==null){clearInterval(timer);timer=null;}$('toggle').textContent='Start';render();
+ snap();
+ s.events.push({time:fmt(s.seconds),text:'Team-Time-out '+team+' gestartet (60 Sekunden)'});
+ ttoRemaining=60;ttoRunning=true;
+ $('ttoTeam').textContent=team;$('ttoStatus').textContent='Team-Time-out läuft – Spieluhr ist angehalten.';
+ $('ttoPanel').classList.remove('hidden');renderTTO();save();
+ ttoInterval=setInterval(()=>{
+  if(!ttoRunning)return;
+  ttoRemaining=Math.max(0,ttoRemaining-1);renderTTO();
+  if(ttoRemaining===0){
+   clearInterval(ttoInterval);ttoInterval=null;ttoRunning=false;
+   s.running=false;if(timer!==null){clearInterval(timer);timer=null;}$('toggle').textContent='Start';$('ttoStatus').textContent='Team-Time-out abgelaufen. Die Spieluhr bleibt angehalten.';
+   $('ttoPause').textContent='Start';
+   s.events.push({time:fmt(s.seconds),text:'Team-Time-out '+team+' beendet (60 Sekunden abgelaufen)'});
+   render();save();
+  }
+ },1000);
+}
+function toggleTTO(){
+ if(!ttoInterval||ttoRemaining<=0)return;
+ ttoRunning=!ttoRunning;
+ $('ttoStatus').textContent=ttoRunning?'Team-Time-out läuft – Spieluhr ist angehalten.':'Team-Time-out pausiert – Spieluhr bleibt angehalten.';
+ renderTTO();
+}
+function finishTTO(){
+ if(ttoInterval){clearInterval(ttoInterval);ttoInterval=null;}
+ ttoRunning=false;ttoRemaining=0;renderTTO();
+ $('ttoStatus').textContent='Team-Time-out beendet. Die Spieluhr bleibt angehalten.';
+ $('ttoPause').textContent='Start';
+ s.events.push({time:fmt(s.seconds),text:'Team-Time-out manuell beendet'});
+ render();save();
+}
+let rosters={home:[],away:[]};
+function saveRosters(){localStorage.setItem('noehv-udo-rosters',JSON.stringify(rosters));renderRosters();}
+function renderRosters(){
+ ['home','away'].forEach(side=>{
+ const target=$(side+'Roster');
+ if(!target)return;
+ target.innerHTML=rosters[side].map((p,i)=>`<div class="rosterRow"><input aria-label="Nummer oder Funktion" placeholder="Nr./A-D" value="${esc(p.number)}" onchange="editRoster('${side}',${i},'number',this.value)"><input aria-label="Nachname" placeholder="Nachname" value="${esc(p.last)}" onchange="editRoster('${side}',${i},'last',this.value)"><input aria-label="Vorname" placeholder="Vorname" value="${esc(p.first)}" onchange="editRoster('${side}',${i},'first',this.value)"><button class="red" onclick="removeRoster('${side}',${i})">×</button></div>`).join('');
+ });
+}
+function esc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function addRoster(side){rosters[side].push({number:'',last:'',first:''});saveRosters();}
+function editRoster(side,i,key,value){rosters[side][i][key]=value;localStorage.setItem('noehv-udo-rosters',JSON.stringify(rosters));}
+function removeRoster(side,i){rosters[side].splice(i,1);saveRosters();}
+function loadRosters(){try{const x=JSON.parse(localStorage.getItem('noehv-udo-rosters'));if(x)rosters=x;}catch(e){}renderRosters();}
+function bindRosterPhoto(side){
+ $(side+'Photo').addEventListener('change',e=>{
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();reader.onload=ev=>{const img=$(side+'Preview');img.src=ev.target.result;img.classList.remove('hidden');localStorage.setItem('noehv-udo-'+side+'-photo',ev.target.result);};reader.readAsDataURL(file);
+ });
+ const saved=localStorage.getItem('noehv-udo-'+side+'-photo');if(saved){$(side+'Preview').src=saved;$(side+'Preview').classList.remove('hidden');}
+}
+function updatePenaltyPeople(){
+ const side=$('penaltyTeam').value==='Heim'?'home':'away', group=$('penaltyGroup').value;
+ const list=$('penaltyPersonSelect');
+ const entries=rosters[side]||[];
+ list.innerHTML='<option value="">Bitte Person auswählen</option>'+entries.map(p=>`<option value="${esc((p.number?p.number+' – ':'')+p.last+' '+p.first)}">${esc((p.number?p.number+' – ':'')+p.last+' '+p.first)}</option>`).join('');
+}
+function quickPenalty(team='Heim'){
+ $('penaltyPerson').value='';
+ $('penaltyTeam').value=team;
+ document.querySelector('input[name="penaltyKind"][value="Hinausstellung – 2 Minuten"]').checked=true;
+ updatePenaltyPeople();
+ $('penaltyDialog').classList.remove('hidden');
+ $('penaltyPerson').focus();
+}
+function closePenalty(){ $('penaltyDialog').classList.add('hidden'); }
+$('penaltyTeam').addEventListener('change',updatePenaltyPeople);$('penaltyGroup').addEventListener('change',updatePenaltyPeople);$('penaltyPersonSelect').addEventListener('change',e=>{if(e.target.value)$('penaltyPerson').value=e.target.value;});
+function savePenalty(){
+ const team=$('penaltyTeam').value, teamName=$(team==='Heim'?'home':'away').value.trim()||team, group=$('penaltyGroup').value, person=$('penaltyPerson').value.trim(), kind=document.querySelector('input[name="penaltyKind"]:checked')?.value;
+ if(!person){alert('Bitte Spieler oder Offiziellen eintragen.');$('penaltyPerson').focus();return;}
+ snap();const personType=group==='Trainer'?'Trainer (Mannschaftsoffizieller)':group==='Offizieller'?'Mannschaftsoffizieller':'Feldspieler';s.events.push({time:fmt(s.seconds),text:'Strafe '+teamName+' – '+person+' – '+personType+' – '+kind,category:'progressive',personGroup:group==='Trainer'?'Mannschaftsoffizieller':group});
+ render();save();closePenalty();
+}
+function setRating(k,v){snap();s.ratings[k]=v;save()}function undo(){if(undoStack.length){s=JSON.parse(undoStack.pop());render();save()}}function toggleClock(){if(ttoInterval&&ttoRunning){return;}if(s.running){s.running=false;if(timer!==null){clearInterval(timer);timer=null;}}else{s.running=true;if(timer!==null)clearInterval(timer);timer=setInterval(()=>{if(!s.running)return;s.seconds++;$('clock').textContent=fmt(s.seconds)},1000);}render();save()}function resetClock(){clearInterval(timer);snap();s.running=false;s.seconds=0;render();save()}function clearData(){if(confirm('Alle Spieldaten auf diesem Gerät löschen?')){clearInterval(timer);undoStack=[];s={home:0,away:0,criteria:{},events:[],ratings:{},influence:'Kein Einfluss',seconds:0,running:false,kickoffTeam:null,half:1};save();render()}}function exportData(){let b=new Blob([JSON.stringify({s,fields:Object.fromEntries(fields.map(k=>[k,$(k).value]))},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='noehv-spielbeobachtung.json';a.click();URL.revokeObjectURL(a.href)}document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden')});function updateTeamActionLabels(){const h=$('home').value.trim()||'Heim',a=$('away').value.trim()||'Gast';$('sevenHomeBtn').textContent='7-Meter '+h;$('sevenAwayBtn').textContent='7-Meter '+a;$('penaltyHomeBtn').textContent='Strafe '+h;$('penaltyAwayBtn').textContent='Strafe '+a;}fields.forEach(k=>$(k).addEventListener('change',save));$('home').addEventListener('input',()=>{updateTeamActionLabels();renderKickoff()});$('away').addEventListener('input',()=>{updateTeamActionLabels();renderKickoff()});$('influence').onchange=e=>{snap();s.influence=e.target.value;save()};load();updateTeamActionLabels();loadRosters();bindRosterPhoto('home');bindRosterPhoto('away');render();
+</script></body></html>
