@@ -210,12 +210,26 @@ function applySnapshot(x){if(!x)return;clearInterval(timer);timer=null;s=JSON.pa
 function gameTitle(g){const f=g.data?.fields||{};const teams=[f.home||'Heim',f.away||'Gast'].join(' – ');return (f.date?f.date+' · ':'')+teams;}
 function persistGames(){localStorage.setItem('noehv-udo-games-v1',JSON.stringify({games,activeGameId}));}
 function save(){if(activeGameId&&games[activeGameId]){games[activeGameId].data=currentSnapshot();games[activeGameId].updatedAt=new Date().toISOString();persistGames();}else{localStorage.setItem('noehv-udo-v1',JSON.stringify({s,fields:Object.fromEntries(fields.map(k=>[k,$(k).value]))}));localStorage.setItem('noehv-udo-rosters',JSON.stringify(rosters));}$('saved').textContent='Lokal gespeichert ✓';}
-function refreshGameLists(){const list=$('gameList');if(!list)return;const entries=Object.entries(games).sort((a,b)=>String(b[1].updatedAt||b[1].createdAt||'').localeCompare(String(a[1].updatedAt||a[1].createdAt||'')));const g=games[activeGameId];list.innerHTML=entries.length?entries.map(([id,x])=>`<div class="criterion" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span><b>${esc(gameTitle(x))}</b><br><small>${x.data?.s?.home??0}:${x.data?.s?.away??0} · ${x.status==='archived'?'Abgeschlossen':'In Bearbeitung'}</small></span><button class="green" onclick="openGame('${id}')">Öffnen</button></div>`).join(''):'<p class="muted">Noch keine Spiele gespeichert.</p>';if($('gameInfo'))$('gameInfo').textContent=g?'Aktuelles Spiel: '+gameTitle(g):'Kein Spiel ausgewählt';$('activeGameLabel').textContent='Aktuelles Spiel: '+(g?gameTitle(g):'Kein Spiel ausgewählt');}
+function refreshGameLists(){const list=$('gameList');if(!list)return;const entries=Object.entries(games).sort((a,b)=>String(b[1].updatedAt||b[1].createdAt||'').localeCompare(String(a[1].updatedAt||a[1].createdAt||'')));const g=games[activeGameId];list.innerHTML=entries.length?entries.map(([id,x])=>`<div class="criterion" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span><b>${esc(gameTitle(x))}</b><br><small>${x.data?.s?.home??0}:${x.data?.s?.away??0} · ${x.status==='archived'?'Abgeschlossen':'In Bearbeitung'}</small></span><span class="actions"><button class="green" onclick="openGame('${id}')">Öffnen</button><button class="red" onclick="deleteGame('${id}')">Spiel löschen</button></span></div>`).join(''):'<p class="muted">Noch keine Spiele gespeichert.</p>';if($('gameInfo'))$('gameInfo').textContent=g?'Aktuelles Spiel: '+gameTitle(g):'Kein Spiel ausgewählt';$('activeGameLabel').textContent='Aktuelles Spiel: '+(g?gameTitle(g):'Kein Spiel ausgewählt');}
 function createId(){return 'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function blankSnapshot(){return {s:{home:0,away:0,criteria:{},events:[],ratings:{},influence:'Kein Einfluss',seconds:0,running:false,kickoffTeam:null,half:1},fields:{home:'Heim',away:'Gast',nu:'',date:new Date().toISOString().slice(0,10),class:'',group:'',venue:'',observer:'Udo'},rosters:{home:[],away:[],homeColor:'#176b4a',awayColor:'#a83232',homePhoto:'',awayPhoto:''}};}
 function newGame(){if(!confirm('Neues, getrenntes Spiel anlegen? Das bisherige Spiel wird automatisch gespeichert.'))return;save();const id=createId();games[id]={status:'active',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),data:blankSnapshot()};activeGameId=id;applySnapshot(games[id].data);persistGames();refreshGameLists();document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$('grund').classList.remove('hidden');}
 function switchGame(id){if(!games[id]||id===activeGameId)return;save();openGame(id);}
 function openGame(id){if(!games[id])return;activeGameId=id;applySnapshot(games[id].data);persistGames();refreshGameLists();document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$('spiel').classList.remove('hidden');}
+function deleteGame(id){
+ const g=games[id];if(!g)return;
+ const title=gameTitle(g);
+ if(!confirm('Spiel endgültig löschen?\n\n'+title+'\n\nAlle zugehörigen Spielstände, Ereignisse und Wertungen dieses Spiels werden entfernt. Dieser Schritt kann nicht rückgängig gemacht werden.'))return;
+ const wasActive=id===activeGameId;
+ delete games[id];
+ if(wasActive){
+  const nextId=Object.keys(games).sort((a,b)=>String(games[b].updatedAt||games[b].createdAt||'').localeCompare(String(games[a].updatedAt||games[a].createdAt||'')))[0];
+  if(nextId){activeGameId=nextId;applySnapshot(games[nextId].data);}
+  else{activeGameId=null;applySnapshot(blankSnapshot());}
+ }
+ persistGames();refreshGameLists();
+ alert('Das Spiel wurde endgültig gelöscht.');
+}
 function archiveCurrent(){if(!activeGameId||!games[activeGameId])return;if(!confirm('Dieses Spiel abschließen und ins Archiv verschieben? Es bleibt gespeichert und kann später wieder geöffnet werden.'))return;save();games[activeGameId].status='archived';games[activeGameId].archivedAt=new Date().toISOString();persistGames();refreshGameLists();alert('Spiel wurde archiviert. Du kannst es jederzeit im Archiv wieder öffnen.');}
 function exportBlob(data,name,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 async function saveJsonFile(data,name){
