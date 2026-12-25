@@ -2,7 +2,7 @@
 *{box-sizing:border-box}body{margin:0;padding:12px;background:#eef2ef;color:#17231f;font:16px Arial}.app{max-width:1050px;margin:auto}h1{font-size:26px;margin:6px 0}.muted{color:#60736a;font-size:12px}.panel{background:white;border-radius:13px;padding:14px;margin:12px 0;box-shadow:0 2px 9px #163a3010}nav,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button,input,select,textarea{font:inherit}button{border:0;border-radius:9px;padding:11px 14px;background:#dce7e1;color:#173b30;font-weight:bold}button.green{background:#176b4a;color:white}button.red{background:#a83232;color:white}.score{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}.team input{width:100%;font-size:22px;font-weight:bold;text-align:center;padding:9px;border:1px solid #ccd8d1;border-radius:8px}.points{font-size:clamp(48px,8vw,76px);font-weight:bold}.goals{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.goals button{font-size:22px;padding:22px 5px;background:#176b4a;color:white}.clock{text-align:center}.clock strong{font-size:36px;font-variant-numeric:tabular-nums}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.criterion{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #edf1ee;padding:8px 0;gap:6px}.criterion button{min-width:42px;padding:9px}.count{display:inline-block;min-width:26px;text-align:center;font-weight:bold}label{display:block;font-size:13px;color:#52655c;margin:8px 0 4px}input,select,textarea{width:100%;padding:10px;border:1px solid #ccd8d1;border-radius:8px;background:white}.hidden{display:none}.log{max-height:230px;overflow:auto}.log p{border-bottom:1px solid #edf1ee;padding:6px 0;margin:0;font-size:14px}@media(max-width:600px){.grid{grid-template-columns:1fr}.panel{padding:11px}.team input{font-size:17px}}
 .kickoffBall{min-height:26px;margin-top:4px;font-size:23px;font-weight:bold;color:#176b4a}.criterionCounts{display:flex;align-items:center;gap:12px}.countGroup{display:flex;align-items:center;gap:5px}.countGroup small{font-size:13px;min-width:24px;color:#42564d}.criterionRating{display:inline-flex;justify-content:center;align-items:center;min-width:38px;padding:7px 8px;border-radius:7px;background:#e6eee9;font-size:16px}.criterion{gap:12px}\n.numberGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0}.numberGrid button{padding:10px 4px;min-width:0}.numberGrid button.selected{background:var(--team-color,#176b4a);color:var(--team-text,#fff);border:2px solid rgba(0,0,0,.18)}.numberGrid button:focus{outline:2px solid #173b30;outline-offset:2px}@media(min-width:700px){.numberGrid{grid-template-columns:repeat(10,minmax(0,1fr))}}
 </style></head><body><main class="app"><div class="muted">NÖHV · SPIELBEOBACHTUNG</div><h1>Spielbeobachtung – Udo</h1><div class="muted" id="saved">Lokale Speicherung aktiv</div><div class="muted" id="activeGameLabel">Aktuelles Spiel</div><nav><button data-tab="spiel">Spiel</button><button data-tab="anwurf">Anwurf / Halbzeit</button><button data-tab="mannschaften">Mannschaften</button><button data-tab="grund">Grunddaten</button><button data-tab="ereignisse">Ereignisse</button><button data-tab="wertung">Persönliche Wertung</button><button data-tab="verwaltung">Spiele / Archiv</button><button data-tab="datensicherung">Datensicherung</button></nav>
-<section id="verwaltung" class="tab hidden"><div class="panel"><h3>Spielverwaltung</h3><p>Jedes Spiel wird getrennt gespeichert. Du kannst zwischen Spielen wechseln und abgeschlossene Spiele im Archiv wieder öffnen.</p><div class="actions"><button class="green" onclick="newGame()">＋ Neues Spiel anlegen</button><button onclick="archiveCurrent()">Spiel abschließen und archivieren</button></div><label for="gamePicker">Gespeicherte Spiele</label><select id="gamePicker" onchange="switchGame(this.value)"></select><div id="gameInfo" class="muted"></div><p class="muted">Sicherungen, Wiederherstellung und PDF-Berichte findest du gesammelt im Menüpunkt „Datensicherung“.</p></div><div class="panel"><h3>Archivierte Spiele</h3><div id="archiveList"></div></div></section>
+<section id="verwaltung" class="tab hidden"><div class="panel"><h3>Alle Spiele</h3><p>Alle Begegnungen stehen in einer gemeinsamen Liste. Laufende und abgeschlossene Spiele können jederzeit geöffnet und weiterbearbeitet werden.</p><div class="actions"><button class="green" onclick="newGame()">＋ Neues Spiel anlegen</button><button onclick="archiveCurrent()">Spiel abschließen</button></div><div id="gameList"></div><div id="gameInfo" class="muted"></div><p class="muted">Ein Spiel bleibt auch nach dem Abschluss jederzeit über „Öffnen“ verfügbar.</p></div></section>
 <section id="spiel" class="tab"><div class="panel"><div class="score"><div class="team"><input id="home" value="Heim"><div id="homeBall" class="kickoffBall" aria-live="polite"></div></div><div><div class="muted">ERGEBNIS</div><div class="points"><span id="hs">0</span> : <span id="as">0</span></div></div><div class="team"><input id="away" value="Gast"><div id="awayBall" class="kickoffBall" aria-live="polite"></div></div></div><div class="goals"><button onclick="goal('home')">＋ Tor Heim</button><button onclick="goal('away')">＋ Tor Gast</button></div><div class="actions" style="justify-content:center"><button onclick="goal('home',-1)">− Heim</button><button onclick="goal('away',-1)">− Gast</button><button onclick="undo()">Letzte Eingabe rückgängig</button></div></div>
 <div class="panel clock"><strong id="clock">00:00</strong><div class="actions" style="justify-content:center"><button class="green" id="toggle" onclick="toggleClock()">Start</button><button onclick="resetClock()">Zurücksetzen</button></div><div class="muted">Spielzeit wird mit jeder Eingabe protokolliert.</div></div><div class="panel"><h3>Spielbeobachtung</h3><div class="grid" id="criteria"></div></div><div class="panel hidden" id="ttoPanel"><h3>Team-Time-out – <span id="ttoTeam" style="display:inline-block;padding:5px 10px;border-radius:7px;background:#176b4a;color:#fff">Heim</span></h3><div style="text-align:center"><strong id="ttoClock" style="font-size:54px;font-variant-numeric:tabular-nums">01:00</strong><p id="ttoStatus" class="muted">Team-Time-out läuft – Spieluhr ist angehalten.</p></div><div class="actions" style="justify-content:center"><button class="green" id="ttoPause" onclick="toggleTTO()">Pause</button><button onclick="finishTTO()">TTO beenden</button></div></div>
 <div class="panel"><h3>Schnelle Aktionen</h3><div class="actions"><button id="sevenHomeBtn" onclick="quick7m('Heim')">7-Meter Heim</button><button id="sevenAwayBtn" onclick="quick7m('Gast')">7-Meter Gast</button><button id="ttoHomeBtn" onclick="quickTTO('Heim')">TTO Heim</button><button id="ttoAwayBtn" onclick="quickTTO('Gast')">TTO Gast</button><button id="penaltyHomeBtn" onclick="quickPenalty('Heim')">Strafe Heim</button><button id="penaltyAwayBtn" onclick="quickPenalty('Gast')">Strafe Gast</button></div></div></section>
@@ -17,10 +17,10 @@
 <p class="small">Fotos und manuelle Spielereingaben werden pro Spiel gespeichert. Die Nummernauswahl bleibt zusätzlich für 7-Meter und Strafen verfügbar. Eine automatische Texterkennung aus Fotos ist noch nicht enthalten; bitte Namen und Nummern kontrollieren bzw. eintragen.</p>
 </div></section>
 <section id="datensicherung" class="tab hidden">
-<div class="panel"><h3>Spiele in OneDrive speichern</h3><p>Speichere die Spiele als JSON-Datei im gemeinsamen OneDrive-Ordner <b>HANDBALL → NÖHV Spielbeobachtungen</b>. Diese Datei kannst du anschließend am anderen Gerät laden.</p><div class="actions"><button class="green" onclick="exportAllGames()">Gesamtes Archiv in OneDrive speichern</button><button onclick="exportCurrentGame()">Nur aktuelles Spiel speichern</button></div><p class="muted">Am PC (Edge/Chrome): Im Speicherdialog den OneDrive-Ordner auswählen. Am iPad: Die Datei wird heruntergeladen; anschließend in der Dateien-App über „Bewegen“ in OneDrive → HANDBALL → NÖHV Spielbeobachtungen ablegen.</p></div>
-<div class="panel"><h3>Spiele aus OneDrive auf dieses Gerät laden</h3><p>Wähle die JSON-Datei aus OneDrive. Am iPad: „Durchsuchen“ → OneDrive → HANDBALL → NÖHV Spielbeobachtungen. Am PC: den synchronisierten OneDrive-Ordner öffnen.</p><label for="backupFile">JSON-Datei auswählen und importieren</label><input id="backupFile" type="file" accept=".json,application/json" onchange="importBackupFile(this)"><p class="muted">Importierte Spiele werden zusätzlich hinzugefügt. Vorhandene Spiele werden nicht überschrieben. Nach dem Import liegen die Spiele auch im lokalen Speicher dieses Geräts.</p></div>
+<div class="panel"><h3>Spiele in OneDrive speichern</h3><p>Speichere die Spiele als JSON-Datei im gemeinsamen OneDrive-Ordner <b>HANDBALL → NÖHV Spielbeobachtungen</b>. Diese Datei kannst du anschließend am anderen Gerät laden.</p><div class="actions"><button class="green" onclick="exportAllGames()">Gesamtes Archiv in OneDrive speichern</button><button onclick="exportCurrentGame()">Nur aktuelles Spiel speichern</button></div><p class="muted">Am iPad öffnet sich das Teilen-Menü: „In Dateien sichern“ wählen und OneDrive → HANDBALL → NÖHV Spielbeobachtungen auswählen. Am PC den OneDrive-Ordner im Speicherdialog auswählen.</p></div>
+<div class="panel"><h3>Spiele aus OneDrive auf dieses Gerät laden</h3><p>Wähle die JSON-Datei aus OneDrive. Am iPad: „Durchsuchen“ → OneDrive → HANDBALL → NÖHV Spielbeobachtungen. Am PC: den synchronisierten OneDrive-Ordner öffnen.</p><label for="backupFile">JSON-Datei auswählen und importieren</label><input id="backupFile" type="file" accept=".json,application/json" onchange="importBackupFile(this)"><p class="muted">Spiele mit derselben Spiel-ID werden aktualisiert statt doppelt angelegt. Neue Spiele werden ergänzt. Danach enthält dieses Gerät den importierten Archivstand.</p></div>
 <div class="panel"><h3>Bericht</h3><p>Erstellt einen druckbaren Spielbericht für das aktuell ausgewählte Spiel. Im Druckdialog kannst du „Als PDF speichern“ wählen.</p><button onclick="printCurrentGame()">PDF-Bericht erstellen / drucken</button></div>
-<div class="panel"><h3>Gerätewechsel – so funktioniert es</h3><ol><li>Auf dem Ausgangsgerät das gesamte Archiv in OneDrive speichern.</li><li>Warten, bis OneDrive die Datei synchronisiert hat.</li><li>Auf dem anderen Gerät dieselbe JSON-Datei über „Spiele aus OneDrive auf dieses Gerät laden“ importieren.</li><li>Nach Änderungen wieder das gesamte Archiv speichern und am anderen Gerät erneut importieren.</li></ol><p class="muted"><b>Wichtig:</b> Nicht gleichzeitig auf beiden Geräten dasselbe Spiel bearbeiten. Der Import fügt Spiele zusätzlich hinzu und überschreibt keine vorhandenen Einträge. Dadurch können bei wiederholtem Import Duplikate entstehen; verwende daher jeweils die aktuelle Archivdatei und importiere sie nicht mehrfach auf dasselbe Gerät.</p></div>
+<div class="panel"><h3>Gerätewechsel – so funktioniert es</h3><ol><li>Auf dem Ausgangsgerät das gesamte Archiv in OneDrive speichern.</li><li>Warten, bis OneDrive die Datei synchronisiert hat.</li><li>Auf dem anderen Gerät dieselbe JSON-Datei über „Spiele aus OneDrive auf dieses Gerät laden“ importieren.</li><li>Nach Änderungen wieder das gesamte Archiv speichern und am anderen Gerät erneut importieren.</li></ol><p class="muted"><b>Wichtig:</b> Nicht gleichzeitig auf beiden Geräten dasselbe Spiel bearbeiten. Beim Import werden gleiche Spiel-IDs aktualisiert und neue Spiele ergänzt. Verwende immer die zuletzt gespeicherte Archivdatei.</p></div>
 </section>
 <section id="grund" class="tab hidden">
 <div class="panel"><h3>Grunddaten übernehmen</h3><p class="muted">Du kannst Einsatzdaten direkt aus dem NÖHV-Portal kopieren und hier einfügen. Alternativ kannst du einen Screenshot oder ein PDF einlesen.</p>
@@ -157,7 +157,7 @@ function quickTTO(team){
    s.running=false;if(timer!==null){clearInterval(timer);timer=null;}
    $('toggle').textContent='Start';$('ttoStatus').textContent='Team-Time-out abgelaufen. Die Spieluhr bleibt angehalten.';$('ttoPause').textContent='Start';
    s.events.push({time:fmt(s.seconds),text:'Team-Time-out '+teamName+' ('+team+') beendet – 60 Sekunden abgelaufen'});
-   render();save();
+   render();save();setTimeout(()=>$('ttoPanel').classList.add('hidden'),1200);
   }
  },1000);
 }
@@ -174,7 +174,7 @@ function finishTTO(){
  $('ttoStatus').textContent='Team-Time-out beendet. Die Spieluhr bleibt angehalten.';
  $('ttoPause').textContent='Start';
  s.events.push({time:fmt(s.seconds),text:'Team-Time-out '+$('ttoTeam').textContent+' manuell beendet ('+elapsed+' Sekunden gelaufen)'});
- render();save();
+ render();save();setTimeout(()=>$('ttoPanel').classList.add('hidden'),1200);
 }
 let rosters={home:[],away:[],homeColor:'#176b4a',awayColor:'#a83232',homePhoto:'',awayPhoto:''};
 function saveRosters(){renderRosters();updateSevenShooters();updatePenaltyPeople();save();}
@@ -210,7 +210,7 @@ function applySnapshot(x){if(!x)return;clearInterval(timer);timer=null;s=JSON.pa
 function gameTitle(g){const f=g.data?.fields||{};const teams=[f.home||'Heim',f.away||'Gast'].join(' – ');return (f.date?f.date+' · ':'')+teams;}
 function persistGames(){localStorage.setItem('noehv-udo-games-v1',JSON.stringify({games,activeGameId}));}
 function save(){if(activeGameId&&games[activeGameId]){games[activeGameId].data=currentSnapshot();games[activeGameId].updatedAt=new Date().toISOString();persistGames();}else{localStorage.setItem('noehv-udo-v1',JSON.stringify({s,fields:Object.fromEntries(fields.map(k=>[k,$(k).value]))}));localStorage.setItem('noehv-udo-rosters',JSON.stringify(rosters));}$('saved').textContent='Lokal gespeichert ✓';}
-function refreshGameLists(){const picker=$('gamePicker');if(!picker)return;const entries=Object.entries(games);picker.innerHTML=entries.map(([id,g])=>`<option value="${id}" ${id===activeGameId?'selected':''}>${g.status==='archived'?'[Archiv] ':'[Aktiv] '}${esc(gameTitle(g))}</option>`).join('')||'<option>Keine Spiele gespeichert</option>';const g=games[activeGameId];$('gameInfo').textContent=g?'Aktuell: '+gameTitle(g)+' · Status: '+(g.status==='archived'?'archiviert':'in Bearbeitung'):'';const archived=entries.filter(([,g])=>g.status==='archived');$('archiveList').innerHTML=archived.length?archived.map(([id,g])=>`<div class="criterion"><span>${esc(gameTitle(g))} <small>· ${g.data?.s?.home??0}:${g.data?.s?.away??0}</small></span><button onclick="openGame('${id}')">Öffnen</button></div>`).join(''):'<p class="muted">Noch keine Spiele archiviert.</p>';const label=g?gameTitle(g):'Kein Spiel ausgewählt';$('activeGameLabel').textContent='Aktuelles Spiel: '+label;}
+function refreshGameLists(){const list=$('gameList');if(!list)return;const entries=Object.entries(games).sort((a,b)=>String(b[1].updatedAt||b[1].createdAt||'').localeCompare(String(a[1].updatedAt||a[1].createdAt||'')));const g=games[activeGameId];list.innerHTML=entries.length?entries.map(([id,x])=>`<div class="criterion" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span><b>${esc(gameTitle(x))}</b><br><small>${x.data?.s?.home??0}:${x.data?.s?.away??0} · ${x.status==='archived'?'Abgeschlossen':'In Bearbeitung'}</small></span><button class="green" onclick="openGame('${id}')">Öffnen</button></div>`).join(''):'<p class="muted">Noch keine Spiele gespeichert.</p>';if($('gameInfo'))$('gameInfo').textContent=g?'Aktuelles Spiel: '+gameTitle(g):'Kein Spiel ausgewählt';$('activeGameLabel').textContent='Aktuelles Spiel: '+(g?gameTitle(g):'Kein Spiel ausgewählt');}
 function createId(){return 'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function blankSnapshot(){return {s:{home:0,away:0,criteria:{},events:[],ratings:{},influence:'Kein Einfluss',seconds:0,running:false,kickoffTeam:null,half:1},fields:{home:'Heim',away:'Gast',nu:'',date:new Date().toISOString().slice(0,10),class:'',group:'',venue:'',observer:'Udo'},rosters:{home:[],away:[],homeColor:'#176b4a',awayColor:'#a83232',homePhoto:'',awayPhoto:''}};}
 function newGame(){if(!confirm('Neues, getrenntes Spiel anlegen? Das bisherige Spiel wird automatisch gespeichert.'))return;save();const id=createId();games[id]={status:'active',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),data:blankSnapshot()};activeGameId=id;applySnapshot(games[id].data);persistGames();refreshGameLists();document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$('grund').classList.remove('hidden');}
@@ -220,17 +220,21 @@ function archiveCurrent(){if(!activeGameId||!games[activeGameId])return;if(!conf
 function exportBlob(data,name,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 async function saveJsonFile(data,name){
  const blob=new Blob([data],{type:'application/json'});
- // Edge/Chrome am PC: nativen Speicherdialog öffnen, damit OneDrive direkt gewählt werden kann.
+ // iPad/iPhone: native Teilen-Menü mit „In Dateien sichern“ und OneDrive als Ziel.
+ if(navigator.share&&navigator.canShare){
+  try{const file=new File([blob],name,{type:'application/json'});if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'NÖHV-Spielesicherung',text:'In OneDrive → HANDBALL → NÖHV Spielbeobachtungen sichern.'});$('saved').textContent='Teilen-Menü geöffnet ✓';return;}}
+  catch(err){if(err&&err.name==='AbortError')return;console.warn('Teilen nicht möglich:',err);}
+ }
+ // PC: nativen Speicherdialog anbieten.
  if(window.showSaveFilePicker){
-  try{const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'NÖHV JSON-Sicherung',accept:{'application/json':['.json']}}]});const writable=await handle.createWritable();await writable.write(blob);await writable.close();$('saved').textContent='JSON-Datei gespeichert ✓';alert('Datei gespeichert. Bitte OneDrive → HANDBALL → NÖHV Spielbeobachtungen als Speicherort wählen.');return;}
+  try{const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'NÖHV JSON-Sicherung',accept:{'application/json':['.json']}}]});const writable=await handle.createWritable();await writable.write(blob);await writable.close();$('saved').textContent='JSON-Datei gespeichert ✓';alert('Datei gespeichert. Bitte den OneDrive-Ordner HANDBALL → NÖHV Spielbeobachtungen auswählen.');return;}
   catch(err){if(err&&err.name==='AbortError')return;console.warn('Speicherdialog nicht verfügbar:',err);}
  }
- // iPad/Safari und Browser ohne Dateispeicherdialog: Download, danach in Dateien nach OneDrive verschieben.
- exportBlob(data,name,'application/json');alert('Die JSON-Datei wurde heruntergeladen. Öffne am iPad die Dateien-App und verschiebe sie nach OneDrive → HANDBALL → NÖHV Spielbeobachtungen.');
+ exportBlob(data,name,'application/json');alert('Die JSON-Datei wurde heruntergeladen. Bitte anschließend in Dateien/Downloads öffnen und in OneDrive speichern.');
 }
 function safeName(v){return String(v||'Spiel').replace(/[^a-z0-9äöüß_-]+/gi,'_').replace(/^_+|_+$/g,'');}
-async function exportCurrentGame(){save();const g=games[activeGameId];if(!g)return;await saveJsonFile(JSON.stringify({format:'noehv-game-v1',game:g},null,2),safeName(gameTitle(g))+'.json');}
-async function exportAllGames(){save();await saveJsonFile(JSON.stringify({format:'noehv-archive-v1',activeGameId,games},null,2),'noehv-spielarchiv.json');}
+async function exportCurrentGame(){save();const g=games[activeGameId];if(!g)return;await saveJsonFile(JSON.stringify({format:'noehv-game-v1',game:{...g,id:activeGameId}},null,2),safeName(gameTitle(g))+'.json');}
+async function exportAllGames(){save();const out={};Object.entries(games).forEach(([id,g])=>out[id]={...g,id});await saveJsonFile(JSON.stringify({format:'noehv-archive-v1',activeGameId,games:out},null,2),'noehv-spielarchiv.json');}
 // JSON-Import: importierte Spiele werden immer zusätzlich angelegt; vorhandene Daten werden nicht überschrieben.
 function importBackupFile(input){
  const file=input.files&&input.files[0];if(!file)return;
@@ -242,35 +246,29 @@ function importBackupFile(input){
    if(data&&data.format==='noehv-game-v1'&&data.game&&data.game.data){
     imported=[data.game];
    }else if(data&&data.format==='noehv-archive-v1'&&data.games&&typeof data.games==='object'){
-    imported=Object.values(data.games).filter(g=>g&&g.data);
+    imported=Object.entries(data.games).filter(([id,g])=>g&&g.data).map(([id,g])=>({...g,id:g.id||id}));
    }else if(data&&data.s&&data.fields){
     imported=[{status:'active',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),data:{s:data.s,fields:data.fields,rosters:data.rosters||{home:[],away:[]}}}];
    }else{
     throw new Error('Diese Datei ist keine gültige NÖHV-Spielbeobachtungs-Sicherung.');
    }
    if(!imported.length)throw new Error('In der Sicherungsdatei wurden keine Spiele gefunden.');
-   const msg=imported.length===1
-    ?'Das gesicherte Spiel wird zusätzlich zu deinen vorhandenen Spielen importiert. Vorhandene Spiele bleiben unverändert. Fortfahren?'
-    :imported.length+' Spiele werden zusätzlich zu deinen vorhandenen Spielen importiert. Vorhandene Spiele bleiben unverändert. Fortfahren?';
+   const msg=imported.length+' Spiele werden mit dem vorhandenen Bestand abgeglichen. Gleiche Spiel-IDs werden aktualisiert, neue Spiele ergänzt. Fortfahren?';
    if(!confirm(msg)){input.value='';return;}
    save();
-   const newIds=[];
+   const importedIds=[];
    imported.forEach(g=>{
-    const id=createId();newIds.push(id);
+    const id=g.id||createId();importedIds.push(id);
     const snapData=g.data||{};
     games[id]={
      status:g.status==='archived'?'archived':'active',
-     createdAt:g.createdAt||new Date().toISOString(),
-     updatedAt:new Date().toISOString(),
+     createdAt:g.createdAt||games[id]?.createdAt||new Date().toISOString(),
+     updatedAt:g.updatedAt||new Date().toISOString(),
      ...(g.archivedAt?{archivedAt:g.archivedAt}:{}),
-     data:{
-      s:snapData.s||{home:0,away:0,criteria:{},events:[],ratings:{},seconds:0,running:false},
-      fields:snapData.fields||{},
-      rosters:snapData.rosters||{home:[],away:[]}
-     }
+     data:{s:snapData.s||{home:0,away:0,criteria:{},events:[],ratings:{},seconds:0,running:false},fields:snapData.fields||{},rosters:snapData.rosters||{home:[],away:[]}}
     };
    });
-   activeGameId=newIds[0];
+   activeGameId=(data.activeGameId&&games[data.activeGameId])?data.activeGameId:importedIds[0];
    applySnapshot(games[activeGameId].data);
    persistGames();refreshGameLists();
    document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));
